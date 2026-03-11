@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Toolkit v2 — CatalystAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0a0f1e;
+      --surface: #0f172a;
+      --amber:   #f59e0b;
+      --amber-dim: #b45309;
+      --cyan:    #06b6d4;
+      --purple:  #8b5cf6;
+      --slate:   #94a3b8;
+      --white:   #f1f5f9;
+      --radius:  16px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Ambient background grid ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(245,158,11,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,158,11,.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Glow orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: .25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-amber {
+      width: 600px; height: 600px;
+      background: var(--amber);
+      top: -200px; left: -200px;
+    }
+    .orb-purple {
+      width: 500px; height: 500px;
+      background: var(--purple);
+      bottom: -150px; right: -150px;
+    }
+    .orb-cyan {
+      width: 400px; height: 400px;
+      background: var(--cyan);
+      top: 50%; left: 60%;
+      transform: translate(-50%, -50%);
+      opacity: .12;
+    }
+
+    /* ── Header ── */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 40px;
+      background: rgba(10,15,30,.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(245,158,11,.12);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      background: linear-gradient(135deg, var(--amber), #fcd34d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-meta {
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--slate);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    /* ── Navigation dots ── */
+    .nav-dots {
+      position: fixed;
+      right: 28px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(245,158,11,.25);
+      border: 1px solid rgba(245,158,11,.4);
+      cursor: pointer;
+      transition: all .3s ease;
+    }
+
+    .nav-dot.active,
+    .nav-dot:hover {
+      background: var(--amber);
+      transform: scale(1.4);
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    /* ── Hero section ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 160px 40px 80px;
+      min-height: 45vh;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      border: 1px solid rgba(245,158,11,.3);
+      background: rgba(245,158,11,.08);
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 28px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: 20px;
+    }
+
+    .hero-title .accent {
+      background: linear-gradient(135deg, var(--amber) 0%, #fcd34d 50%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(.95rem, 2vw, 1.2rem);
+      font-weight: 400;
+      color: var(--slate);
+      max-width: 520px;
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    .hero-scroll {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--slate);
+      font-size: .8rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .hero-scroll svg {
+      opacity: .6;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(6px); }
+    }
+
+    /* ── Slides section ── */
+    .slides-section {
+      position: relative;
+      z-index: 1;
+      padding: 40px 0 120px;
+    }
+
+    .slide-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity .7s cubic-bezier(.16,1,.3,1),
+                  transform .7s cubic-bezier(.16,1,.3,1);
+    }
+
+    .slide-wrapper.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Stagger the transition delay for each slide */
+    .slide-wrapper:nth-child(1) { transition-delay: .05s; }
+    .slide-wrapper:nth-child(2) { transition-delay: .1s; }
+    .slide-wrapper:nth-child(3) { transition-delay: .15s; }
+
+    .slide-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .slide-label::before,
+    .slide-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245,158,11,.3), transparent);
+      width: 80px;
+    }
+
+    .slide-card {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      border-radius: var(--radius);
+      overflow: hidden;
+
+      /* layered glow border */
+      box-shadow:
+        0 0 0 1px rgba(245,158,11,.15),
+        0 0 40px rgba(245,158,11,.08),
+        0 30px 80px rgba(0,0,0,.5),
+        0 60px 120px rgba(0,0,0,.3);
+
+      transform: perspective(1200px) rotateX(0deg);
+      transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s ease;
+    }
+
+    .slide-card:hover {
+      transform: perspective(1200px) rotateX(-1.5deg) scale(1.005);
+      box-shadow:
+        0 0 0 1px rgba(245,158,11,.3),
+        0 0 60px rgba(245,158,11,.15),
+        0 40px 100px rgba(0,0,0,.5),
+        0 80px 140px rgba(0,0,0,.3);
+    }
+
+    /* Shimmer scan line on hover */
+    .slide-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        transparent 40%,
+        rgba(255,255,255,.04) 50%,
+        transparent 60%
+      );
+      opacity: 0;
+      transition: opacity .4s ease;
+      pointer-events: none;
+    }
+
+    .slide-card:hover::after { opacity: 1; }
+
+    .slide-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+    }
+
+    /* Slide number badge */
+    .slide-number {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(10,15,30,.8);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(245,158,11,.2);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: var(--amber);
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px;
+      border-top: 1px solid rgba(245,158,11,.08);
+      color: var(--slate);
+      font-size: .8rem;
+    }
+
+    footer a {
+      color: var(--amber);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--amber), var(--cyan));
+      z-index: 200;
+      transition: width .1s linear;
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      header { padding: 16px 20px; }
+      .hero  { padding: 120px 20px 60px; }
+      .slide-wrapper { padding: 40px 16px; }
+      .nav-dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient glows -->
+  <div class="orb orb-amber"></div>
+  <div class="orb orb-purple"></div>
+  <div class="orb orb-cyan"></div>
+
+  <!-- Read progress -->
+  <div class="progress-bar" id="progress"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">CatalystAI</div>
+    <div class="header-meta">AI Toolkit v2</div>
+  </header>
+
+  <!-- Side nav dots -->
+  <nav class="nav-dots" id="navDots" aria-label="Slide navigation">
+    <button class="nav-dot active" data-index="0" aria-label="Jump to slide 1"></button>
+    <button class="nav-dot" data-index="1" aria-label="Jump to slide 2"></button>
+    <button class="nav-dot" data-index="2" aria-label="Jump to slide 3"></button>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">CatalystAI Presentation</div>
+    <h1 class="hero-title">
+      The <span class="accent">AI Toolkit</span><br />for Modern Teams
+    </h1>
+    <p class="hero-sub">
+      A curated framework of AI strategies, tools, and workflows to accelerate your team's productivity and unlock new capabilities.
+    </p>
+    <div class="hero-scroll">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 4v12M10 16l-4-4M10 16l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Scroll to explore
+    </div>
+  </section>
+
+  <!-- Slides -->
+  <section class="slides-section" id="slides">
+    <div class="slide-wrapper" id="slide-0" data-slide="0">
+      <div class="slide-label">Slide 01 of 03</div>
+      <div class="slide-card">
+        <img src="ai_toolkit_v2.pptx%20(1).svg" alt="Slide 1 – AI Toolkit v2" loading="lazy" />
+        <span class="slide-number">01</span>
+      </div>
+    </div>
+
+    <div class="slide-wrapper" id="slide-1" data-slide="1">
+      <div class="slide-label">Slide 02 of 03</div>
+      <div class="slide-card">
+        <img src="ai_toolkit_v2.pptx%20(2).svg" alt="Slide 2 – AI Toolkit v2" loading="lazy" />
+        <span class="slide-number">02</span>
+      </div>
+    </div>
+
+    <div class="slide-wrapper" id="slide-2" data-slide="2">
+      <div class="slide-label">Slide 03 of 03</div>
+      <div class="slide-card">
+        <img src="ai_toolkit_v2.pptx%20(3).svg" alt="Slide 3 – AI Toolkit v2" loading="lazy" />
+        <span class="slide-number">03</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 CatalystAI &nbsp;·&nbsp; AI Toolkit v2 &nbsp;·&nbsp; All rights reserved</p>
+  </footer>
+
+  <script>
+    // ── Scroll-triggered reveal ──
+    const slideWrappers = document.querySelectorAll('.slide-wrapper');
+    const navDots = document.querySelectorAll('.nav-dot');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          // Update active dot
+          const idx = parseInt(entry.target.dataset.slide, 10);
+          navDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        }
+      });
+    }, { threshold: 0.2 });
+
+    slideWrappers.forEach(el => observer.observe(el));
+
+    // ── Nav dot clicks ──
+    navDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        const idx = parseInt(dot.dataset.index, 10);
+        document.getElementById(`slide-${idx}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
+    // ── Read-progress bar ──
+    const progressEl = document.getElementById('progress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressEl.style.width = `${pct}%`;
+    });
+
+    // ── Keyboard navigation ──
+    let currentSlide = 0;
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        currentSlide = Math.min(currentSlide + 1, slideWrappers.length - 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        currentSlide = Math.max(currentSlide - 1, 0);
+      } else return;
+      document.getElementById(`slide-${currentSlide}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // ── Parallax shimmer on slide cards ──
+    document.querySelectorAll('.slide-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width  - 0.5) * 10;
+        const y = ((e.clientY - rect.top)  / rect.height - 0.5) * 6;
+        card.style.transform = `perspective(1200px) rotateY(${x}deg) rotateX(${-y}deg) scale(1.005)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
